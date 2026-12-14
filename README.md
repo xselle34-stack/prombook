@@ -1,6 +1,7 @@
 # PromBook
 
-A school prom community app built with TanStack Start, React, TypeScript, and Tailwind CSS.
+A school prom community app for sharing moments, finding a prom date, and voting for prom king and queen.
+Built with TanStack Start, React, TypeScript, and Tailwind CSS.
 
 ## Development
 
