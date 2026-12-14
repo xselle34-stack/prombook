@@ -8,13 +8,8 @@ export default defineConfig({
     // Bind to all interfaces so Render (and any tunnel) can reach the port
     host: "0.0.0.0",
     port: Number(process.env["PORT"]) || 5173,
-    // Allow any Cloudflare tunnel hostname and localhost
-    allowedHosts: [
-      "polo-demographic-breaks-ted.trycloudflare.com",
-      "localhost",
-      // Allow ALL hosts — safe for dev; Render needs this
-      "all",
-    ],
+    // Allow any host — Render, Cloudflare tunnels, localhost, etc.
+    allowedHosts: true,
   },
   resolve: {
     tsconfigPaths: true,
