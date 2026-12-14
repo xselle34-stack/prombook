@@ -1,0 +1,3 @@
+CREATE POLICY prom_photo_upload ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='prom-photos' AND (storage.foldername(name))[1]=auth.uid()::text);
+CREATE POLICY prom_photo_read ON storage.objects FOR SELECT TO authenticated USING(bucket_id='prom-photos' AND ((storage.foldername(name))[1]=auth.uid()::text OR EXISTS(SELECT 1 FROM public.profiles p WHERE p.id::text=(storage.foldername(name))[1] AND p.visibility='school' AND p.school_id=public.my_school())));
+CREATE POLICY prom_photo_delete ON storage.objects FOR DELETE TO authenticated USING(bucket_id='prom-photos' AND (storage.foldername(name))[1]=auth.uid()::text);

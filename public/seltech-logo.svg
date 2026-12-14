@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" fill="none">
+  <!-- Circular arc icon -->
+  <g>
+    <!-- Outer ring arc (270 degrees, missing top-right) -->
+    <path d="M 50,10 A 40,40 0 1,0 90,50" stroke="currentColor" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <!-- Inner circle -->
+    <circle cx="50" cy="50" r="16" stroke="currentColor" stroke-width="12" fill="none"/>
+    <!-- Cut-out notch top-right -->
+    <path d="M 75,18 L 90,10 L 90,28 Z" fill="currentColor"/>
+  </g>
+  <!-- SELTECH text -->
+  <text x="108" y="68" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="38" fill="currentColor" letter-spacing="2">SELTECH</text>
+</svg>

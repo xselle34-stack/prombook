@@ -1,0 +1,11 @@
+# PromBook
+- [x] Build dashboard, photo feed, stories, and partner/founder credits.
+- [ ] Connect sign-up, sign-in, password reset, and editable private profiles.
+- [ ] Add persistent prom voting, photo sharing, date requests, and matched text chats.
+- [ ] Add SPENA prom details and account/privacy settings.
+- [ ] Verify core flows and save changes.
+- [x] Confirm school identity: SPENA.
+- [x] Confirm partner: Skyale.
+- [ ] Restrict sign-up to verified SPENA students (waiting on email domain or invitation method).
+- [ ] Replace preview prom date, time, venue, and theme (waiting on SPENA details).
+- Future, outside MVP: livestreams, watch parties, and organizer administration.
