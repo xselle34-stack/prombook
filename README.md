@@ -14,6 +14,19 @@ bun install   # or: npm install
 bun dev       # or: npm run dev
 ```
 
+## Production
+
+Build and start the Node server with:
+
+```sh
+npm run build
+npm start
+```
+
+For a Render Web Service, use `npm install && npm run build` as the build command
+and `npm start` as the start command. The server binds to Render's `PORT` on
+`0.0.0.0`.
+
 ## Environment variables
 
 Copy `env` to `.env` and fill in your values:
