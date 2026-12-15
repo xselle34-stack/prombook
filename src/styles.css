@@ -97,7 +97,11 @@
 ═══════════════════════════════════════════ */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; border-color: var(--border); letter-spacing: 0; }
-  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
+  }
   body {
     margin: 0;
     background: #000;
@@ -105,8 +109,9 @@
     font-family: var(--font-sans);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
-    min-height: 100dvh;
-    overflow-x: hidden;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
   h1,h2,h3 { font-family: var(--font-sans); font-weight: 700; margin: 0; }
   button,a,input,select,textarea { -webkit-tap-highlight-color: transparent; }
@@ -122,14 +127,15 @@
   width: 100%;
   max-width: 480px;        /* wider than 430 so more phones look native */
   margin: 0 auto;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   background: var(--background);
   position: relative;
   display: flex;
   flex-direction: column;
   /* subtle shadow on desktop so the phone column pops */
   box-shadow: 0 0 60px rgba(0,0,0,0.18);
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* On very small screens fill full width */
@@ -148,8 +154,8 @@
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border);
-  height: 54px;
-  padding: 0 8px 0 16px;
+  height: calc(54px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 8px 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -214,8 +220,9 @@
 ═══════════════════════════════════════════ */
 .app-main {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   padding-bottom: calc(68px + env(safe-area-inset-bottom));
 }
@@ -1200,7 +1207,10 @@
 
 /* Landscape phones */
 @media (max-height: 500px) and (orientation: landscape) {
-  .app-header { height: 46px; }
+  .app-header {
+    height: calc(46px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
   .bottom-nav { padding-bottom: 4px; }
   .cam-fab { margin-top: -10px; }
   .auth-wrap { padding-top: 16px; padding-bottom: 40px; }

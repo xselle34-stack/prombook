@@ -102,7 +102,7 @@ function Auth() {
           return;
         }
         if (data.session) {
-          await navigate({ to: "/profile" });
+          await navigate({ to: "/" });
         } else if (data.user) {
           setError(
             "Supabase requires email confirmation, but PromBook uses generated addresses you cannot access. Disable email confirmation before retrying; this account may need to be confirmed or removed first.",
