@@ -13,6 +13,14 @@ export function pageHead(title: string, description: string) {
   };
 }
 
+export function syntheticEmail(name: string, cls: string): string {
+  const slug = (name + cls)
+    .toLowerCase()
+    .replace(/\s+/g, ".")
+    .replace(/[^a-z0-9.]/g, "");
+  return `${slug}@prombook.online`;
+}
+
 export function validatePhoto(file: Pick<File, "size" | "type">) {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
     return "Choose a JPG, PNG, or WebP photo.";

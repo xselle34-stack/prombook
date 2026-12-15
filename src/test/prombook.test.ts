@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { validatePhoto, isActiveStory } from "@/lib/prombook";
+import { validatePhoto, isActiveStory, syntheticEmail } from "@/lib/prombook";
 describe("PromBook photo and story rules", () => {
+  it("uses a valid domain for generated sign-in emails", () => {
+    expect(syntheticEmail("Selle X", "Form 1")).toBe(
+      "selle.xform.1@prombook.online",
+    );
+  });
+
   it("accepts a 10 MB JPEG but rejects larger uploads", () => {
     expect(validatePhoto({ type: "image/jpeg", size: 10 * 1024 * 1024 })).toBeNull();
     expect(validatePhoto({ type: "image/jpeg", size: 10 * 1024 * 1024 + 1 })).not.toBeNull();

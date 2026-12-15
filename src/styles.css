@@ -62,8 +62,6 @@
   --story-grad: linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
   --header-bg: rgba(255,255,255,0.88);
   --nav-bg: rgba(255,255,255,0.94);
-  /* Skyale logo has dark bg, so invert it in light mode */
-  --logo-skyale-filter: invert(1) brightness(0);
   /* Seltech SVG is black, fine in light mode */
   --logo-seltech-filter: none;
 }
@@ -90,8 +88,6 @@
   --shadow-card: 0 2px 8px rgba(0,0,0,0.5);
   --header-bg: rgba(0,0,0,0.88);
   --nav-bg: rgba(0,0,0,0.94);
-  /* Skyale jpeg has dark bg — keep as-is in dark mode */
-  --logo-skyale-filter: none;
   /* Seltech SVG is black — invert to white in dark mode */
   --logo-seltech-filter: invert(1);
 }
@@ -1112,13 +1108,6 @@
   flex-wrap: wrap;
 }
 
-.footer-divider {
-  width: 1px;
-  height: 32px;
-  background: var(--border);
-  flex-shrink: 0;
-}
-
 /* Each logo pill */
 .footer-logo-wrap {
   display: flex;
@@ -1131,7 +1120,7 @@
 }
 .footer-logo-wrap:hover { opacity: 0.85; }
 
-/* Logos that have a dark background (Seltech SVG, Skyale JPEG) */
+/* Seltech SVG logo has a dark background */
 .footer-logo-dark-bg {
   background: #111;
 }
@@ -1143,11 +1132,6 @@
   display: block;
   /* Seltech SVG is black paths — invert to white inside dark pill */
   filter: var(--logo-seltech-filter);
-}
-
-/* Skyale is a JPEG photo with its own dark background — no filter needed */
-.footer-logo-wrap:first-child .footer-logo-img {
-  filter: none;
 }
 
 .footer-copy {

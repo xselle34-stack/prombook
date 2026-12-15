@@ -38,6 +38,10 @@ Copy `env` to `.env` and fill in your values:
 - `CRON_SECRET` — shared secret for authenticating cron requests
 - `CRON_SECRET_PREVIOUS` — optional previous secret for key rotation
 
+PromBook creates accounts without collecting email addresses, using generated
+`@prombook.online` identities for Supabase Auth. Disable email confirmation in
+the Supabase Auth email provider; these generated addresses cannot receive mail.
+
 ## Stack
 
 - [TanStack Start](https://tanstack.com/router/latest/docs/framework/react/start/overview)

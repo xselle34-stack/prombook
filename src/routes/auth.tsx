@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Sparkles, ArrowRight, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { pageHead } from "@/lib/prombook";
+import { pageHead, syntheticEmail } from "@/lib/prombook";
 import { usePromBook } from "@/components/prombook-context";
 
 export const Route = createFileRoute("/auth")({
@@ -31,15 +31,6 @@ async function isNameTaken(name: string): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
-/** Derive a deterministic fake email from name + class so Supabase auth still works. */
-function syntheticEmail(name: string, cls: string): string {
-  const slug = (name + cls)
-    .toLowerCase()
-    .replace(/\s+/g, ".")
-    .replace(/[^a-z0-9.]/g, "");
-  return `${slug}@prombook.local`;
-}
-
 function Auth() {
   const [mode, setMode] = useState<"login" | "signup">("signup");
   const [fullName, setFullName] = useState("");
@@ -48,21 +39,18 @@ function Auth() {
   const [showPwd, setShowPwd] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const { user } = usePromBook();
   const navigate = useNavigate();
 
   function switchMode(m: "login" | "signup") {
     setMode(m);
     setError("");
-    setSuccess("");
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
-    setSuccess("");
 
     const trimmedName = fullName.trim();
 
@@ -115,9 +103,12 @@ function Auth() {
         }
         if (data.session) {
           await navigate({ to: "/profile" });
+        } else if (data.user) {
+          setError(
+            "Supabase requires email confirmation, but PromBook uses generated addresses you cannot access. Disable email confirmation before retrying; this account may need to be confirmed or removed first.",
+          );
         } else {
-          setSuccess("Account created! You can now sign in.");
-          setMode("login");
+          throw new Error("Supabase did not return a user session.");
         }
       } else {
         // Sign in
@@ -315,23 +306,6 @@ function Auth() {
             {error}
           </div>
         )}
-        {success && (
-          <div
-            role="status"
-            style={{
-              background: "oklch(from var(--ig-blue) l c h / 0.12)",
-              border: "1px solid var(--ig-blue)",
-              borderRadius: 10,
-              padding: "10px 14px",
-              color: "var(--ig-blue)",
-              fontSize: 13,
-              lineHeight: 1.5,
-            }}
-          >
-            {success}
-          </div>
-        )}
-
         {/* Submit */}
         <button
           type="submit"

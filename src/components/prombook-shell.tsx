@@ -14,8 +14,6 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 import { usePromBook } from "./prombook-context";
 
-// Import the real uploaded logo assets
-import skyaleLogo from "@/assets/skyale-logo.jpeg";
 import seltechLogo from "@/assets/seltech-logo.svg";
 
 const NAV = [
@@ -56,18 +54,6 @@ function AppFooter() {
     <footer className="app-footer">
       <p className="footer-label">Powered by</p>
       <div className="footer-logos">
-        {/* Skyale — JPEG, dark background so invert in light mode */}
-        <div className="footer-logo-wrap footer-logo-dark-bg">
-          <img
-            src={skyaleLogo}
-            alt="Skyale"
-            className="footer-logo-img"
-          />
-        </div>
-
-        <div className="footer-divider" />
-
-        {/* Seltech — SVG, also has dark background */}
         <div className="footer-logo-wrap footer-logo-dark-bg">
           <img
             src={seltechLogo}
@@ -77,10 +63,9 @@ function AppFooter() {
         </div>
       </div>
       <div className="footer-copy">
-        Made with ❤️ by{" "}
-        <strong>Selle Ethan</strong>,{" "}
-        <strong>Rubangakene Jeremiah</strong> &amp;{" "}
-        <strong>Lord Davis Pakono</strong>
+        <strong>Founded by SELLE ETHAN</strong>
+        <br />
+        <strong>Co Founded by LORD DAVIS</strong>
         <br />© {new Date().getFullYear()} PromBook | seltech All rights reserved.
       </div>
     </footer>
