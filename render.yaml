@@ -9,10 +9,14 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Set to https://<project-id>.supabase.co — NOT a lovable.cloud proxy URL
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # VITE_ vars are baked into the client bundle at build time
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_PUBLISHABLE_KEY

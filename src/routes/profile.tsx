@@ -359,7 +359,7 @@ function EditSheet({ onClose }: { onClose: () => void }) {
               placeholder="Music, basketball, photography…"
             />
           </label>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="edit-two-col">
             <label className="field">
               Class / Year
               <select value={grade} onChange={(e) => setGrade(e.target.value)}>

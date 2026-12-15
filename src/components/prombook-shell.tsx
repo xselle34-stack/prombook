@@ -81,7 +81,7 @@ function AppFooter() {
         <strong>Selle Ethan</strong>,{" "}
         <strong>Rubangakene Jeremiah</strong> &amp;{" "}
         <strong>Lord Davis Pakono</strong>
-        <br />© {new Date().getFullYear()} PromBook
+        <br />© {new Date().getFullYear()} PromBook | seltech All rights reserved.
       </div>
     </footer>
   );

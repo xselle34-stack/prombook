@@ -101,7 +101,7 @@
 ═══════════════════════════════════════════ */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; border-color: var(--border); letter-spacing: 0; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
   body {
     margin: 0;
     background: #000;
@@ -110,6 +110,7 @@
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
+    overflow-x: hidden;
   }
   h1,h2,h3 { font-family: var(--font-sans); font-weight: 700; margin: 0; }
   button,a,input,select,textarea { -webkit-tap-highlight-color: transparent; }
@@ -157,6 +158,9 @@
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
+  /* prevent icons from wrapping or overflowing */
+  gap: 4px;
+  overflow: hidden;
 }
 
 .app-brand {
@@ -414,6 +418,12 @@
 .landing-section {
   padding: 38px 16px;
   border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 360px) {
+  .landing-section { padding: 28px 12px; }
+  .landing-section-title { font-size: 20px; }
+  .landing-prom-card h3  { font-size: 22px; }
 }
 
 .landing-section--alt {
@@ -1004,9 +1014,15 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  box-sizing: border-box;
 }
 @media (max-width: 360px) {
   .auth-wrap { padding: 24px 14px 50px; }
+}
+@media (max-width: 320px) {
+  .auth-wrap { padding: 20px 12px 44px; }
+  .auth-input { font-size: 14px; padding: 11px 12px; }
+  .auth-tabs  { font-size: 12px; }
 }
 
 /* ═══════════════════════════════════════════
@@ -1180,6 +1196,13 @@
   .people-grid     { grid-template-columns: 1fr; }
   .cam-fab         { width: 46px; height: 46px; }
   .footer-logo-img { height: 24px; }
+  /* collapse the two-column edit row on tiny screens */
+  .edit-two-col    { grid-template-columns: 1fr !important; }
+  /* landing hero smaller text */
+  .landing-headline { font-size: 32px; }
+  .landing-sub      { font-size: 14px; }
+  /* landing features single column */
+  .landing-features { grid-template-columns: 1fr; }
 }
 
 /* Tablets / desktop (> 480px) */
@@ -1197,6 +1220,8 @@
   .bottom-nav { padding-bottom: 4px; }
   .cam-fab { margin-top: -10px; }
   .auth-wrap { padding-top: 16px; padding-bottom: 40px; }
+  /* shrink the hero so it doesn't eat the full viewport height */
+  .landing-hero { min-height: 220px; padding: 28px 20px 24px; }
 }
 
 /* Reduced motion */
