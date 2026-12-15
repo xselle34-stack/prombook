@@ -42,6 +42,20 @@ PromBook creates accounts without collecting email addresses, using generated
 `@prombook.online` identities for Supabase Auth. Disable email confirmation in
 the Supabase Auth email provider; these generated addresses cannot receive mail.
 
+## Database and royalty voting
+
+Apply the journaled Drizzle migrations to the same Supabase project as the app.
+For a fresh database, configure `DATABASE_URL` and run `bun run drizzle-kit migrate`.
+If the project was set up manually already, do not replay the core migration;
+apply only migrations that are not yet present in that project. In particular,
+apply [the nominations and timed-voting migration](./drizzle/migrations/20261215122348_school_nominations_and_timed_voting.sql)
+in the Supabase SQL Editor. It also installs the private `prom-photos` policies
+needed for post and nominee photo uploads.
+
+The `prom-photos` bucket must remain private. To authorize an admin, update that
+person's `profiles.is_admin` field from the Supabase SQL Editor using a trusted
+operator account; never expose an admin or service-role key in the browser.
+
 ## Stack
 
 - [TanStack Start](https://tanstack.com/router/latest/docs/framework/react/start/overview)

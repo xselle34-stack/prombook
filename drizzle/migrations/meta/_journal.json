@@ -15,6 +15,13 @@
       "when": 1796722855662,
       "tag": "0001_prombook_photo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797337428222,
+      "tag": "20261215122348_school_nominations_and_timed_voting",
+      "breakpoints": true
     }
   ]
 }

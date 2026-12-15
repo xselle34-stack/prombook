@@ -1,10 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { Crown, Check, ShieldCheck, UserRound } from "lucide-react";
+import { Crown, Check, ShieldCheck, UserRound, Award } from "lucide-react";
 import { toast } from "sonner";
-import { pageHead, eventId } from "@/lib/prombook";
+import { pageHead, eventId, winningCandidateIds } from "@/lib/prombook";
 import { usePromBook } from "@/components/prombook-context";
-import { useCandidates, useMyVotes } from "@/lib/prombook-data";
+import {
+  useCandidates,
+  useMyNominations,
+  useMyVotes,
+  usePromEvent,
+  useVoteTally,
+  type Candidate,
+} from "@/lib/prombook-data";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -49,17 +56,72 @@ function Confetti() {
 // ── Voting page ───────────────────────────────────────────────────────────────
 
 function Voting() {
-  const { user, requireUser } = usePromBook();
-  const { data: candidates, isLoading } = useCandidates();
+  const { user, profile, requireUser } = usePromBook();
+  const { data: candidates, isLoading, isError: candidatesError } = useCandidates();
   const { data: myVotes } = useMyVotes();
+  const { data: myNominations, isError: nominationsError } = useMyNominations();
+  const { data: event, isError: eventError } = usePromEvent();
   const qc = useQueryClient();
   const [category, setCategory] = useState<"queen" | "king">("queen");
+  const [nominationCategory, setNominationCategory] = useState<"queen" | "king">("queen");
+  const [nomineeName, setNomineeName] = useState("");
+  const [nominationReason, setNominationReason] = useState("");
+  const [submittingNomination, setSubmittingNomination] = useState(false);
   const [confirmCandidate, setConfirmCandidate] = useState<{ id: string; name: string; category: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const filtered = candidates?.filter((c) => c.category === category) ?? [];
   const existingVote = myVotes?.find((v) => v.category === category);
+  const started = Boolean(event?.voting_starts_at);
+  const votingOpen =
+    started &&
+    Boolean(event && new Date(event.voting_starts_at!).getTime() <= now) &&
+    Boolean(event && new Date(event.voting_closes_at).getTime() > now);
+  const votingClosed =
+    started && Boolean(event && new Date(event.voting_closes_at).getTime() <= now);
+  const { data: tally } = useVoteTally(votingClosed);
+
+  async function submitNomination(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) {
+      requireUser();
+      return;
+    }
+    if (!profile?.school_id || !event) {
+      toast.error("Your school or prom event could not be loaded.");
+      return;
+    }
+    const cleanedName = nomineeName.trim();
+    if (!cleanedName) return;
+
+    setSubmittingNomination(true);
+    try {
+      const { error } = await supabase.from("prom_nominations").insert({
+        school_id: profile.school_id,
+        event_id: eventId,
+        submitted_by: user.id,
+        nominee_name: cleanedName,
+        category: nominationCategory,
+        reason: nominationReason.trim(),
+      });
+      if (error) throw error;
+      toast.success("Your nomination was sent to the school admin.");
+      setNomineeName("");
+      setNominationReason("");
+      await qc.invalidateQueries({ queryKey: ["my-nominations", user.id] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not submit nomination.");
+    } finally {
+      setSubmittingNomination(false);
+    }
+  }
 
   async function castVote() {
     if (!confirmCandidate || !user) return;
@@ -120,17 +182,106 @@ function Voting() {
         ))}
       </div>
 
+      <div
+        style={{
+          padding: "12px 16px",
+          background: votingOpen ? "var(--accent)" : "var(--secondary)",
+          fontSize: 13,
+        }}
+      >
+        {eventError
+          ? "Unable to load the prom event."
+          : !event
+          ? "Prom event details are unavailable."
+          : !started
+            ? "Voting has not opened. You can nominate students until the admin starts voting."
+            : votingClosed
+              ? "Voting is closed. Final results are now visible."
+              : `Voting is open until ${new Date(event.voting_closes_at).toLocaleString()}.`}
+      </div>
+
+      {event && !started && (
+        <section style={{ padding: 16, borderBottom: "1px solid var(--border)" }}>
+          <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Nominate a student</h3>
+          <form onSubmit={(e) => void submitNomination(e)}>
+            <label className="field">
+              Student's full name
+              <input
+                required
+                maxLength={80}
+                value={nomineeName}
+                onChange={(e) => setNomineeName(e.target.value)}
+                placeholder="Nominee's full name"
+              />
+            </label>
+            <label className="field">
+              Category
+              <select
+                value={nominationCategory}
+                onChange={(e) => setNominationCategory(e.target.value as "queen" | "king")}
+              >
+                <option value="queen">Prom Queen</option>
+                <option value="king">Prom King</option>
+              </select>
+            </label>
+            <label className="field">
+              Why are you nominating them? (optional)
+              <textarea
+                maxLength={300}
+                value={nominationReason}
+                onChange={(e) => setNominationReason(e.target.value)}
+                rows={2}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={submittingNomination}
+              style={{
+                width: "100%",
+                padding: 11,
+                border: 0,
+                borderRadius: 9,
+                background: "var(--primary)",
+                color: "var(--primary-foreground)",
+                fontWeight: 700,
+              }}
+            >
+              {submittingNomination ? "Sending…" : "Submit nomination"}
+            </button>
+          </form>
+          {!!myNominations?.length && (
+            <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted-foreground)" }}>
+              {myNominations.map((nomination) => (
+                <div key={nomination.id}>
+                  {nomination.nominee_name} · Prom {nomination.category} · {nomination.status}
+                </div>
+              ))}
+            </div>
+          )}
+          {nominationsError && (
+            <p style={{ color: "var(--destructive)", fontSize: 12 }}>
+              Could not load your nomination history.
+            </p>
+          )}
+        </section>
+      )}
+
       {isLoading && (
         <div style={{ padding: "40px 0", textAlign: "center", color: "var(--muted-foreground)", fontSize: 13 }}>
           Loading nominees…
         </div>
       )}
+      {candidatesError && (
+        <p style={{ padding: 16, color: "var(--destructive)", fontSize: 13 }}>
+          Could not load nominees. Refresh and try again.
+        </p>
+      )}
 
-      {!isLoading && !filtered.length && (
+      {!isLoading && !candidatesError && !filtered.length && (
         <div className="empty-state">
           <Crown size={36} />
-          <h3>Voting hasn't opened yet.</h3>
-          <p>The admin will select nominees soon. Check back closer to prom night.</p>
+          <h3>No approved nominees yet.</h3>
+          <p>Approved candidates will appear here before voting opens.</p>
         </div>
       )}
 
@@ -152,6 +303,14 @@ function Voting() {
         </div>
       )}
 
+      {votingClosed && (
+        <VotingResults
+          candidates={filtered}
+          tally={tally ?? {}}
+          category={category}
+        />
+      )}
+
       <div className="candidate-grid">
         {filtered.map((c) => {
           const voted = existingVote?.candidate_id === c.id;
@@ -170,7 +329,7 @@ function Voting() {
                   Nominee
                 </div>
                 <button
-                  disabled={!!existingVote}
+                  disabled={!votingOpen || !!existingVote}
                   onClick={() => {
                     if (requireUser())
                       setConfirmCandidate({ id: c.id, name: c.display_name, category: c.category });
@@ -183,12 +342,12 @@ function Voting() {
                     border: voted ? "none" : "1px solid var(--border)",
                     background: voted
                       ? "var(--primary)"
-                      : existingVote
+                      : existingVote || !votingOpen
                         ? "var(--secondary)"
                         : "var(--card)",
                     color: voted
                       ? "var(--primary-foreground)"
-                      : existingVote
+                      : existingVote || !votingOpen
                         ? "var(--muted-foreground)"
                         : "var(--foreground)",
                     fontWeight: 600,
@@ -197,13 +356,17 @@ function Voting() {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 6,
-                    cursor: existingVote ? "default" : "pointer",
+                    cursor: existingVote || !votingOpen ? "default" : "pointer",
                   }}
                 >
                   {voted ? (
                     <><Check size={14} /> Your vote</>
                   ) : existingVote ? (
                     "Vote cast"
+                  ) : votingClosed ? (
+                    "Voting closed"
+                  ) : !votingOpen ? (
+                    "Not open"
                   ) : (
                     <><Crown size={14} /> Vote</>
                   )}
@@ -278,5 +441,94 @@ function Voting() {
         </div>
       )}
     </div>
+  );
+}
+
+function VotingResults({
+  candidates,
+  tally,
+  category,
+}: {
+  candidates: Candidate[];
+  tally: Record<string, number>;
+  category: "queen" | "king";
+}) {
+  if (!candidates.length) return null;
+  const totalVotes = candidates.reduce(
+    (sum, candidate) => sum + (tally[candidate.id] ?? 0),
+    0,
+  );
+  const winners = new Set(winningCandidateIds(candidates, tally));
+
+  return (
+    <section
+      style={{
+        padding: 16,
+        margin: "16px",
+        border: "1px solid var(--border)",
+        borderRadius: 12,
+        background: "var(--card)",
+      }}
+    >
+      <h3
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          margin: "0 0 12px",
+        }}
+      >
+        <Award size={19} /> Final Prom {category}
+        {winners.length > 1 ? " co-winners" : " results"}
+      </h3>
+      {candidates
+        .slice()
+        .sort((a, b) => (tally[b.id] ?? 0) - (tally[a.id] ?? 0))
+        .map((candidate) => {
+          const votes = tally[candidate.id] ?? 0;
+          const winner = winners.has(candidate.id);
+          const percentage =
+            totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+          return (
+            <div key={candidate.id} style={{ marginBottom: 12 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  marginBottom: 5,
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+              >
+                <span>
+                  {candidate.display_name}
+                  {winner && (
+                    <strong style={{ marginLeft: 8, color: "var(--primary)" }}>
+                      {winners.size > 1 ? "Co-winner" : "Winner"}
+                    </strong>
+                  )}
+                </span>
+                <span>
+                  {votes} vote{votes === 1 ? "" : "s"}
+                </span>
+              </div>
+              <div className="vote-bar-bg">
+                <div
+                  className="vote-bar-fill"
+                  style={{ width: `${percentage}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      {!totalVotes && (
+        <p
+          style={{ margin: 0, color: "var(--muted-foreground)", fontSize: 13 }}
+        >
+          No votes were cast in this category.
+        </p>
+      )}
+    </section>
   );
 }

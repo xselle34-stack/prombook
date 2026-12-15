@@ -335,7 +335,7 @@
   padding: 48px 24px 44px;
   background:
     linear-gradient(135deg, rgba(0,0,0,.84), rgba(0,0,0,.25)),
-    url("./assets/prom-ballroom.webp") center 58% / cover no-repeat;
+    url("../selle.jpeg") center 58% / cover no-repeat;
   color: #fff;
 }
 
@@ -514,7 +514,7 @@
   border-radius: 20px;
   background:
     linear-gradient(135deg, rgba(17,17,17,.08), rgba(17,17,17,.78)),
-    url("./assets/prom-ballroom.webp") center / cover no-repeat;
+    url("../selle.jpeg") center / cover no-repeat;
   color: #fff;
   min-height: 250px;
   display: flex;

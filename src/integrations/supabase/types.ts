@@ -97,6 +97,48 @@ export type Database = {
           },
         ]
       }
+      prom_nominations: {
+        Row: {
+          category: string
+          created_at: string
+          event_id: string
+          id: string
+          nominee_name: string
+          reason: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          school_id: string
+          status: string
+          submitted_by: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          event_id: string
+          id?: string
+          nominee_name: string
+          reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id: string
+          status?: string
+          submitted_by: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          nominee_name?: string
+          reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id?: string
+          status?: string
+          submitted_by?: string
+        }
+        Relationships: []
+      }
       date_requests: {
         Row: {
           created_at: string
@@ -271,6 +313,7 @@ export type Database = {
           theme: string
           title: string
           voting_closes_at: string
+          voting_starts_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -282,6 +325,7 @@ export type Database = {
           theme: string
           title: string
           voting_closes_at: string
+          voting_starts_at?: string | null
         }
         Update: {
           id?: string
@@ -292,6 +336,7 @@ export type Database = {
           theme?: string
           title?: string
           voting_closes_at?: string
+          voting_starts_at?: string | null
         }
         Relationships: [
           {
@@ -374,6 +419,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_prom_vote_results: {
+        Args: { p_event_id: string }
+        Returns: { candidate_id: string; category: string; vote_count: number }[]
+      }
+      review_prom_nomination: {
+        Args: {
+          p_avatar_path?: string | null
+          p_nomination_id: string
+          p_status: string
+        }
+        Returns: string | null
+      }
       my_school: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {

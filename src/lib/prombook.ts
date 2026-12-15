@@ -1,5 +1,20 @@
 export const eventId = "00000000-0000-4000-8000-000000000002";
 
+export function winningCandidateIds(
+  candidates: Array<{ id: string }>,
+  tally: Record<string, number>,
+) {
+  const maxVotes = candidates.reduce(
+    (max, candidate) => Math.max(max, tally[candidate.id] ?? 0),
+    0,
+  );
+  return maxVotes === 0
+    ? []
+    : candidates
+        .filter((candidate) => (tally[candidate.id] ?? 0) === maxVotes)
+        .map((candidate) => candidate.id);
+}
+
 export function pageHead(title: string, description: string) {
   return {
     meta: [

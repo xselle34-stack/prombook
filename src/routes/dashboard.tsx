@@ -1,11 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   UserRound, Heart, MessageCircle, Crown, CalendarDays,
   ArrowRight, Camera, Search, Settings, Edit3,
 } from "lucide-react";
-import { pageHead, timeAgo } from "@/lib/prombook";
+import { pageHead, timeAgo, winningCandidateIds } from "@/lib/prombook";
 import { usePromBook } from "@/components/prombook-context";
-import { useRequests, useConversations } from "@/lib/prombook-data";
+import {
+  useCandidates,
+  useConversations,
+  usePromEvent,
+  useRequests,
+  useVoteTally,
+} from "@/lib/prombook-data";
 import { AccountGate } from "@/components/account-gate";
 
 export const Route = createFileRoute("/dashboard")({
@@ -84,6 +91,7 @@ function Dashboard() {
 
       {/* ── School prom ── */}
       <PromPanel />
+      <RoyaltyPanel />
 
       {/* ── Settings ── */}
       <div style={{ padding: "0 14px 8px" }}>
@@ -177,6 +185,92 @@ function PromPanel() {
         </div>
         <ArrowRight size={16} style={{ marginLeft: "auto", color: "var(--muted-foreground)" }} />
       </Link>
+    </div>
+  );
+}
+
+function RoyaltyPanel() {
+  const { data: event, isError: eventError } = usePromEvent();
+  const { data: candidates, isError: candidatesError } = useCandidates();
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const resultsRevealed =
+    Boolean(event?.voting_starts_at) &&
+    Boolean(event && new Date(event.voting_closes_at).getTime() <= now);
+  const { data: tally } = useVoteTally(resultsRevealed);
+
+  return (
+    <div className="dash-panel">
+      <div className="dash-panel-header">
+        <Crown size={16} />
+        Prom Royalty
+        <Link to="/voting" className="dash-panel-link">
+          Voting <ArrowRight size={13} />
+        </Link>
+      </div>
+      {eventError || candidatesError ? (
+        <div className="dash-empty-row">Could not load royalty results.</div>
+      ) : !event ? (
+        <div className="dash-empty-row">
+          The school prom event is unavailable.
+        </div>
+      ) : !resultsRevealed ? (
+        <div className="dash-empty-row">
+          Final winners will appear here after voting closes.
+        </div>
+      ) : (
+        (["queen", "king"] as const).map((category) => {
+          const nominees =
+            candidates?.filter(
+              (candidate) => candidate.category === category,
+            ) ?? [];
+          const winners = new Set(winningCandidateIds(nominees, tally ?? {}));
+          const winnerNames = nominees
+            .filter((candidate) => winners.has(candidate.id))
+            .map((candidate) => candidate.display_name);
+
+          return (
+            <div
+              key={category}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "12px 14px",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <Crown size={18} color="var(--primary)" />
+              <div>
+                <div style={{ fontSize: 11, color: "var(--muted-foreground)" }}>
+                  Prom {category}
+                </div>
+                <strong>
+                  {winnerNames.length
+                    ? winnerNames.join(" & ")
+                    : "No votes cast"}
+                </strong>
+                {winnerNames.length > 1 && (
+                  <span
+                    style={{
+                      marginLeft: 6,
+                      color: "var(--primary)",
+                      fontSize: 12,
+                    }}
+                  >
+                    Co-winners
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })
+      )}
     </div>
   );
 }

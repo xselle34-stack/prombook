@@ -315,16 +315,100 @@ export type Candidate = {
   category: string;
   display_name: string;
   portrait_index: number;
-  avatar_url?: string | null;
+  avatar_url: string | null;
 };
+
+export type PromEvent = {
+  id: string;
+  title: string;
+  voting_starts_at: string | null;
+  voting_closes_at: string;
+};
+
+export type PromNomination = {
+  id: string;
+  nominee_name: string;
+  category: string;
+  reason: string;
+  status: string;
+  submitted_by: string;
+  created_at: string;
+};
+
+export function usePromEvent() {
+  return useQuery({
+    queryKey: ["prom-event", eventId],
+    queryFn: async (): Promise<PromEvent | null> => {
+      const { data, error } = await supabase
+        .from("prom_events")
+        .select("id, title, voting_starts_at, voting_closes_at")
+        .eq("id", eventId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    refetchInterval: 30_000,
+  });
+}
 
 export function useCandidates() {
   return useQuery({
-    queryKey: ["candidates"],
+    queryKey: ["candidates", eventId],
     queryFn: async (): Promise<Candidate[]> => {
-      const { data, error } = await supabase.from("candidates").select("*").order("display_name");
+      const { data, error } = await supabase
+        .from("candidates")
+        .select("*")
+        .eq("event_id", eventId)
+        .order("display_name");
       if (error) throw error;
-      return (data ?? []) as Candidate[];
+      return Promise.all(
+        (data ?? []).map(async (candidate) => {
+          const path = candidate.avatar_url;
+          if (!path || /^https?:\/\//i.test(path)) return candidate;
+          const { data: signed, error: signError } = await supabase.storage
+            .from("prom-photos")
+            .createSignedUrl(path, 3600);
+          if (signError) throw signError;
+          return { ...candidate, avatar_url: signed.signedUrl };
+        }),
+      );
+    },
+  });
+}
+
+export function useMyNominations() {
+  const { user } = usePromBook();
+  return useQuery({
+    queryKey: ["my-nominations", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<PromNomination[]> => {
+      const { data, error } = await supabase
+        .from("prom_nominations")
+        .select(
+          "id, nominee_name, category, reason, status, submitted_by, created_at",
+        )
+        .eq("submitted_by", user!.id)
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useNominations() {
+  return useQuery({
+    queryKey: ["nominations", eventId],
+    queryFn: async (): Promise<PromNomination[]> => {
+      const { data, error } = await supabase
+        .from("prom_nominations")
+        .select(
+          "id, nominee_name, category, reason, status, submitted_by, created_at",
+        )
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
     },
   });
 }
@@ -345,18 +429,18 @@ export function useMyVotes() {
   });
 }
 
-export function useVoteTally() {
+export function useVoteTally(enabled = true) {
   return useQuery({
-    queryKey: ["vote-tally"],
+    queryKey: ["vote-tally", eventId],
+    enabled,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("votes")
-        .select("candidate_id, category")
-        .eq("event_id", eventId);
+      const { data, error } = await supabase.rpc("get_prom_vote_results", {
+        p_event_id: eventId,
+      });
       if (error) throw error;
       const tally: Record<string, number> = {};
-      for (const v of data ?? []) {
-        tally[v.candidate_id] = (tally[v.candidate_id] ?? 0) + 1;
+      for (const result of data ?? []) {
+        tally[result.candidate_id] = result.vote_count;
       }
       return tally;
     },
